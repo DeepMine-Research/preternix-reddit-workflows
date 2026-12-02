@@ -11,23 +11,23 @@ Collect public Reddit posts and comments, send brand alerts to Slack, capture bu
 
 Start with **Reddit Scraper** for mixed inputs, such as a search term and a thread URL in one run. Pick a specialist when you know the source or want ranked mentions, buying signals, or community discovery.
 
-| Actor | Use it for | Free / Business per 1,000 results |
-| --- | --- | ---: |
-| [Reddit Scraper](https://apify.com/deepmine/reddit-scraper) | Search and collect posts, comments, users, and communities | $0.49 / $0.29 |
-| [Reddit Posts Scraper](https://apify.com/deepmine/reddit-posts-scraper) | Read posts by keyword, subreddit, user, or URL | $0.49 / $0.29 |
-| [Reddit Comments Scraper](https://apify.com/deepmine/reddit-comments-scraper) | Read comments and nested replies from thread URLs | $0.49 / $0.29 |
-| [Subreddit Scraper](https://apify.com/deepmine/subreddit-scraper) | Collect posts from communities you already know | $0.45 / $0.29 |
-| [Reddit Search Scraper](https://apify.com/deepmine/reddit-search-scraper) | Search by keyword across posts, comments, communities, or users | $0.59 / $0.39 |
-| [Reddit User Scraper](https://apify.com/deepmine/reddit-user-scraper) | Collect public profiles, posts, or comments from usernames | $0.49 / $0.29 |
-| [Reddit API](https://apify.com/deepmine/reddit-api) | Get structured Reddit rows from URLs and search terms via Apify | $0.49 / $0.29 |
-| [Reddit Subreddit Finder](https://apify.com/deepmine/reddit-subreddit-finder) | Discover communities by topic, with optional rules and activity | $0.99 / $0.59 |
-| [Subreddit Trend Finder](https://apify.com/deepmine/subreddit-trend-finder) | Rank rising, hot, or new threads by momentum | $1.49 / $0.79 |
-| [Reddit Mentions Scraper](https://apify.com/deepmine/reddit-mentions-scraper) | Find posts and comments that mention a brand or phrase | $0.59 / $0.39 |
-| [Reddit Lead Generation Scraper](https://apify.com/deepmine/reddit-lead-gen-scraper) | Find public buying and recommendation requests | $0.59 / $0.39 |
-| [Reddit Brand Monitor](https://apify.com/deepmine/reddit-brand-monitor) | Track brand mentions and changes in engagement | $0.59 / $0.39 |
-| [Reddit Sentiment Tracker](https://apify.com/deepmine/reddit-sentiment-tracker) | Find mentions with sentiment labels and scores | $0.59 / $0.39 |
+| Actor | Use it for | Free | Starter | Business |
+| --- | --- | ---: | ---: | ---: |
+| [Reddit Scraper](https://apify.com/deepmine/reddit-scraper) | Search and collect posts, comments, users, and communities | $0.49 | $0.39 | $0.29 |
+| [Reddit Posts Scraper](https://apify.com/deepmine/reddit-posts-scraper) | Read posts by keyword, subreddit, user, or URL | $0.49 | $0.39 | $0.29 |
+| [Reddit Comments Scraper](https://apify.com/deepmine/reddit-comments-scraper) | Read comments and nested replies from thread URLs | $0.49 | $0.39 | $0.29 |
+| [Subreddit Scraper](https://apify.com/deepmine/subreddit-scraper) | Collect posts from communities you already know | $0.45 | $0.39 | $0.29 |
+| [Reddit Search Scraper](https://apify.com/deepmine/reddit-search-scraper) | Search by keyword across posts, comments, communities, or users | $0.59 | $0.49 | $0.39 |
+| [Reddit User Scraper](https://apify.com/deepmine/reddit-user-scraper) | Collect public profiles, posts, or comments from usernames | $0.49 | $0.39 | $0.29 |
+| [Reddit API](https://apify.com/deepmine/reddit-api) | Get structured Reddit rows from URLs and search terms | $0.49 | $0.39 | $0.29 |
+| [Reddit Subreddit Finder](https://apify.com/deepmine/reddit-subreddit-finder) | Discover communities by topic, with optional rules and activity | $0.99 | $0.79 | $0.59 |
+| [Reddit Trends Finder](https://apify.com/deepmine/subreddit-trend-finder) | Rank rising, hot, or new threads by momentum | $1.49 | $1.19 | $0.79 |
+| [Reddit Mentions Scraper](https://apify.com/deepmine/reddit-mentions-scraper) | Find posts and comments mentioning a brand or phrase | $0.59 | $0.49 | $0.39 |
+| [Reddit Lead Generation Scraper](https://apify.com/deepmine/reddit-lead-gen-scraper) | Find public buying and recommendation requests | $0.59 | $0.49 | $0.39 |
+| [Reddit Brand Monitor](https://apify.com/deepmine/reddit-brand-monitor) | Track brand mentions and engagement | $0.59 | $0.49 | $0.39 |
+| [Reddit Sentiment Tracker](https://apify.com/deepmine/reddit-sentiment-tracker) | Find mentions with sentiment labels and scores | $0.59 | $0.49 | $0.39 |
 
-The table shows pay-per-event result charges in USD, checked December 2, 2026 (UTC). Each price is for 1,000 results at the named plan rate. See the Store listing for current pricing and what counts as a result.
+The table shows USD per 1,000 delivered results, checked December 2, 2026 (UTC). Each Actor charges per result with no start fee. See its Store listing for all plans and current rates.
 
 ## Run a Reddit search
 
@@ -52,11 +52,10 @@ python examples/reddit_search.py
 **Node.js 22.18+**
 
 ```bash
-npm ci --prefix examples
 npm --prefix examples run search
 ```
 
-Both examples read [the same input](examples/reddit-search.json) and print one JSON object per line. The input searches r/webdev for passkey posts, limits the run to 10 rows, and requests standard output. Both SDK calls set a $0.10 maximum for Actor event charges. Edit `searches` and `withinSubreddit` to try your topic. See the [Actor input schema](https://apify.com/deepmine/reddit-scraper/input-schema) for other inputs.
+Both examples read [the same input](examples/reddit-search.json) and print one JSON object per line. The input searches r/webdev for passkey posts, limits the run to 10 rows, and requests standard output. Each request caps Actor event charges at $0.10. Edit `searches` and `withinSubreddit` to try your topic. See the [Actor input schema](https://apify.com/deepmine/reddit-scraper/input-schema) for other inputs.
 
 ## Import an n8n workflow
 
@@ -87,7 +86,7 @@ Sheets updates rows by `reddit_url` and writes text as raw values. To use a CRM 
 - **Cursor:** Merge the server entry from [cursor_mcp.json](mcp/cursor_mcp.json) into your global MCP config or your workspace's `.cursor/mcp.json`. Connect the server and sign in to Apify when prompted.
 - **ChatGPT:** Where [custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) are available, use the server URL in the Cursor config and select OAuth.
 
-Both configs select all 13 Reddit Actors plus the server tools for viewing Actor details and running an Actor with a budget. Start with [10 Reddit research prompts](mcp/agent-prompts.md). Each prompt uses an Actor that currently supports `outputFormat: "rag_markdown"` and asks for Reddit permalinks.
+Both configs select all 13 Reddit Actors plus the server tools for viewing Actor details, running with a budget, and reading datasets. Start with [10 Reddit research prompts](mcp/agent-prompts.md). Each prompt uses an Actor that currently supports `outputFormat: "rag_markdown"` and asks for Reddit permalinks.
 
 ## Load cited Markdown for RAG
 

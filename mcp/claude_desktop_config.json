@@ -6,7 +6,7 @@
         "-y",
         "@apify/actors-mcp-server",
         "--tools",
-        "fetch-actor-details,call-actor,deepmine/reddit-scraper,deepmine/reddit-posts-scraper,deepmine/reddit-comments-scraper,deepmine/subreddit-scraper,deepmine/reddit-search-scraper,deepmine/reddit-user-scraper,deepmine/reddit-api,deepmine/reddit-subreddit-finder,deepmine/subreddit-trend-finder,deepmine/reddit-mentions-scraper,deepmine/reddit-lead-gen-scraper,deepmine/reddit-brand-monitor,deepmine/reddit-sentiment-tracker"
+        "fetch-actor-details,call-actor,get-dataset-items,deepmine/reddit-scraper,deepmine/reddit-posts-scraper,deepmine/reddit-comments-scraper,deepmine/subreddit-scraper,deepmine/reddit-search-scraper,deepmine/reddit-user-scraper,deepmine/reddit-api,deepmine/reddit-subreddit-finder,deepmine/subreddit-trend-finder,deepmine/reddit-mentions-scraper,deepmine/reddit-lead-gen-scraper,deepmine/reddit-brand-monitor,deepmine/reddit-sentiment-tracker"
       ],
       "env": {
         "APIFY_TOKEN": "YOUR_APIFY_TOKEN"
