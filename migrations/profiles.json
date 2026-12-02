@@ -1,0 +1,74 @@
+{
+  "trudax": {
+    "target": "reddit-scraper",
+    "queries": ["searches"],
+    "urls": ["startUrls"],
+    "scopes": ["searchCommunityName"],
+    "kinds": {"posts": "searchPosts", "comments": "searchComments", "communities": "searchCommunities", "users": "searchUsers"},
+    "limits": {"posts": "maxPostCount", "comments": "maxComments", "communities": "maxCommunitiesCount", "users": "maxUserCount"},
+    "defaults": {"sort": "new", "searchPosts": true, "maxItems": 10, "maxPostCount": 10, "maxComments": 10, "maxCommunitiesCount": 2, "maxUserCount": 2},
+    "fields": {"maxItems": "maxResults", "includeNSFW": "includeNSFW", "postDateLimit": "postedAfter"},
+    "attached": "maxComments",
+    "commentSince": "commentDateLimit",
+    "sort": "sort",
+    "time": "time"
+  },
+  "automation-lab": {
+    "target": "reddit-scraper",
+    "queries": ["searchQueries", "searchQuery"],
+    "urls": ["urls", "url", "commentUrl", "comment_url"],
+    "scopes": ["searchSubreddit"],
+    "limits": {"posts": "maxPostsPerSource"},
+    "defaults": {"sort": "hot", "timeFilter": "week", "maxPostsPerSource": 100, "includeComments": false, "maxCommentsPerPost": 100, "commentDepth": 3},
+    "fields": {"includeNsfw": "includeNSFW", "commentContextMode": "commentContextMode", "filterKeywords": "filterKeywords", "filterKeywordMode": "filterKeywordMode", "postedAfter": "postedAfter", "postedBefore": "postedBefore"},
+    "attachSwitch": "includeComments",
+    "attached": "maxCommentsPerPost",
+    "sort": "sort",
+    "time": "timeFilter"
+  },
+  "harshmaur": {
+    "target": "reddit-scraper",
+    "queries": ["searchTerms"],
+    "urls": ["startUrls"],
+    "scopes": ["withinCommunity"],
+    "kinds": {"posts": "searchPosts", "comments": "searchComments", "communities": "searchCommunities"},
+    "limits": {"posts": "maxPostsCount", "comments": "maxCommentsCount", "communities": "maxCommunitiesCount"},
+    "defaults": {"searchSort": "new", "searchTime": "all", "searchPosts": true, "maxPostsCount": 50, "maxCommentsCount": 400, "maxCommunitiesCount": 2, "maxCommentsPerPost": 200, "crawlCommentsPerPost": false, "includeNSFW": false},
+    "fields": {"includeNSFW": "includeNSFW", "postedAfter": "postedAfter", "postedBefore": "postedBefore"},
+    "attachSwitch": "crawlCommentsPerPost",
+    "attached": "maxCommentsPerPost",
+    "commentSince": "commentedAfter",
+    "commentBefore": "commentedBefore",
+    "sort": "searchSort",
+    "time": "searchTime"
+  },
+  "fatihtahta": {
+    "target": "reddit-scraper",
+    "queries": ["queries"],
+    "urls": ["urls"],
+    "limits": {"posts": "maxPosts"},
+    "defaults": {"sort": "relevance", "timeframe": "all", "maxPosts": 50000, "maxComments": 50000, "scrapeComments": false, "includeNsfw": false},
+    "fields": {"includeNsfw": "includeNSFW", "dateFrom": "postedAfter", "dateTo": "postedBefore", "maximize_coverage": "maximizeCoverage"},
+    "attachSwitch": "scrapeComments",
+    "attached": "maxComments",
+    "commentSince": "commentDateFrom",
+    "commentBefore": "commentDateTo",
+    "sort": "sort",
+    "time": "timeframe"
+  },
+  "clearpath": {
+    "target": "reddit-search-scraper",
+    "queries": ["queries", "query"],
+    "scopes": ["subreddits", "subreddit"],
+    "defaults": {"contentType": "posts", "sort": "relevance", "autoDiscoverSubreddits": true},
+    "fields": {"maxResults": "maxResults", "postedAfter": "postedAfter", "postedBefore": "postedBefore"},
+    "sort": "sort",
+    "time": "timeFilter"
+  },
+  "clearpath-bulk": {
+    "target": "reddit-comments-scraper",
+    "urls": ["postUrls", "postUrl"],
+    "defaults": {"sort": "best", "maxCommentsPerPost": 200, "expandAllComments": false},
+    "fields": {"postedAfter": "postedAfter", "postedBefore": "postedBefore"}
+  }
+}

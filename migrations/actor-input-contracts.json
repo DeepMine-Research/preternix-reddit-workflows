@@ -1,0 +1,95 @@
+{
+  "reddit-scraper": {
+    "type": "object",
+    "properties": {
+      "startUrls": {"type":"array","items":{"type":"object","properties":{"url":{"type":"string","pattern":"\\S"}}}},
+      "searches": {"type":"array","items":{"type":"string","pattern":"\\S"}},
+      "maxResults": {"type":"integer","minimum":1},
+      "subreddits": {"type":"array","items":{"type":"string","pattern":"\\S"}},
+      "sort": {"type":"string","enum":["hot","new","top","rising","controversial","relevance","comments"]},
+      "time": {"type":"string","enum":["hour","day","week","month","year","all"]},
+      "userContent": {"type":"array","items":{"type":"string","enum":["profile","posts","comments"]}},
+      "searchType": {"type":"string","enum":["posts","comments","communities","users","media"]},
+      "searchSort": {"type":"string","enum":["relevance","new","top","comments","hot"]},
+      "searchTime": {"type":"string","enum":["hour","day","week","month","year","all"]},
+      "withinSubreddit": {"type":"string"},
+      "matchMode": {"type":"string","enum":["any","all","phrase"]},
+      "maximizeCoverage": {"type":"boolean"},
+      "includeComments": {"type":"boolean"},
+      "maxCommentsPerPost": {"type":"integer","minimum":1,"maximum":100000},
+      "commentDepth": {"type":"integer","minimum":1,"maximum":10},
+      "commentContextMode": {"type":"boolean"},
+      "postedAfter": {"type":"string"},
+      "postedBefore": {"type":"string"},
+      "onlyCommentsNewerThan": {"type":"string"},
+      "includeNSFW": {"type":"boolean"},
+      "filterKeywords": {"type":"array"},
+      "filterKeywordMode": {"type":"string","enum":["any","all","titleOnly","exactPhrase"]},
+      "maxItemsPerSource": {"type":"integer","minimum":1,"maximum":100000},
+      "includeCommunityInfo": {"type":"boolean"},
+      "includeCommunityRules": {"type":"boolean"},
+      "outputFormat": {"type":"string","enum":["standard","rag_markdown"]}
+    }
+  },
+  "reddit-search-scraper": {
+    "type": "object",
+    "properties": {
+      "searches": {"type":"array","items":{"type":"string","pattern":"\\S"}},
+      "searchType": {"type":"string","enum":["posts","comments","communities","users"]},
+      "maxResults": {"type":"integer","minimum":1},
+      "searchSort": {"type":"string","enum":["relevance","new","top","comments","hot"]},
+      "searchTime": {"type":"string","enum":["hour","day","week","month","year","all"]},
+      "matchMode": {"type":"string","enum":["any","all","phrase"]},
+      "withinSubreddit": {"type":"string"},
+      "postedAfter": {"type":"string"},
+      "postedBefore": {"type":"string"}
+    }
+  },
+  "reddit-comments-scraper": {
+    "type": "object",
+    "properties": {
+      "startUrls": {"type":"array","items":{"type":"object","properties":{"url":{"type":"string","pattern":"\\S"}}}},
+      "maxCommentsPerPost": {"type":"integer","minimum":1,"maximum":100000},
+      "commentSort": {"type":"string","enum":["confidence","top","new","controversial","old","qa"]},
+      "commentDepth": {"type":"integer","minimum":1,"maximum":10},
+      "postedAfter": {"type":"string"},
+      "postedBefore": {"type":"string"}
+    }
+  },
+  "reddit-lead-gen-scraper": {
+    "type": "object",
+    "required": ["keywords"],
+    "properties": {
+      "keywords": {"type":"array","minItems":1,"items":{"type":"string","pattern":"\\S"}},
+      "sortBy": {"type":"string","enum":["new","relevance","top","hot","comments"]},
+      "timeFilter": {"type":"string","enum":["hour","day","week","month","year","all"]},
+      "searchPosts": {"type":"boolean"},
+      "searchComments": {"type":"boolean"},
+      "subredditFilter": {"type":"array","items":{"type":"string","pattern":"\\S"}},
+      "maxResultsPerKeyword": {"type":"integer","minimum":1,"maximum":1000},
+      "minScore": {"type":"integer","minimum":0},
+      "matchMode": {"type":"string","enum":["near","all","phrase","any"]},
+      "trackChanges": {"type":"boolean"},
+      "includeSummaryRows": {"type":"boolean"},
+      "outputFormat": {"type":"string","enum":["json","rag_markdown"]}
+    }
+  },
+  "reddit-brand-monitor": {
+    "type": "object",
+    "required": ["keywords"],
+    "properties": {
+      "keywords": {"type":"array","minItems":1,"items":{"type":"string","pattern":"\\S"}},
+      "sortBy": {"type":"string","enum":["new","relevance","top","hot","comments"]},
+      "timeFilter": {"type":"string","enum":["hour","day","week","month","year","all"]},
+      "searchPosts": {"type":"boolean"},
+      "searchComments": {"type":"boolean"},
+      "subredditFilter": {"type":"array","items":{"type":"string","pattern":"\\S"}},
+      "maxResultsPerKeyword": {"type":"integer","minimum":1,"maximum":1000},
+      "minScore": {"type":"integer","minimum":0},
+      "matchMode": {"type":"string","enum":["any","all","phrase"]},
+      "trackChanges": {"type":"boolean"},
+      "includeSummaryRows": {"type":"boolean"},
+      "outputFormat": {"type":"string","enum":["json","rag_markdown"]}
+    }
+  }
+}

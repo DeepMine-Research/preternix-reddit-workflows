@@ -1,8 +1,9 @@
-# Preternix Reddit Workflows
+# Reddit Workflows
 
-Collect public Reddit posts and comments, send brand alerts to Slack, capture buying signals in Google Sheets, or index Reddit discussions in a retrieval pipeline. This MIT-licensed starter kit includes n8n workflow imports, MCP configs for AI agents, and Python and Node.js examples for [Preternix Reddit Actors on Apify](https://apify.com/deepmine/reddit-scraper).
+Collect public Reddit posts and comments, send brand alerts, capture buying signals, or index Reddit discussions in a retrieval pipeline. This MIT-licensed starter kit includes n8n workflow imports, MCP configs for AI agents, and Python and Node.js examples for [DeepMine Reddit Actors on Apify](https://apify.com/deepmine/reddit-scraper).
 
 - [Run a search in Python or Node.js](#run-a-reddit-search)
+- [Migrate an existing Reddit scraper input](migrations/)
 - [Import an n8n workflow](#import-an-n8n-workflow)
 - [Connect an AI agent with MCP](#connect-an-ai-agent-with-mcp)
 - [Load Reddit Markdown into LangChain or LlamaIndex](#load-cited-markdown-for-rag)
@@ -11,21 +12,21 @@ Collect public Reddit posts and comments, send brand alerts to Slack, capture bu
 
 Start with **Reddit Scraper** for mixed inputs, such as a search term and a thread URL in one run. Pick a specialist when you know the source or want ranked mentions, buying signals, or community discovery.
 
-| Actor | Use it for | Free | Starter | Business |
-| --- | --- | ---: | ---: | ---: |
-| [Reddit Scraper](https://apify.com/deepmine/reddit-scraper) | Search and collect posts, comments, users, and communities | $0.49 | $0.39 | $0.29 |
-| [Reddit Posts Scraper](https://apify.com/deepmine/reddit-posts-scraper) | Read posts by keyword, subreddit, user, or URL | $0.49 | $0.39 | $0.29 |
-| [Reddit Comments Scraper](https://apify.com/deepmine/reddit-comments-scraper) | Read comments and nested replies from thread URLs | $0.49 | $0.39 | $0.29 |
-| [Subreddit Scraper](https://apify.com/deepmine/subreddit-scraper) | Collect posts from communities you already know | $0.45 | $0.39 | $0.29 |
-| [Reddit Search Scraper](https://apify.com/deepmine/reddit-search-scraper) | Search by keyword across posts, comments, communities, or users | $0.59 | $0.49 | $0.39 |
-| [Reddit User Scraper](https://apify.com/deepmine/reddit-user-scraper) | Collect public profiles, posts, or comments from usernames | $0.49 | $0.39 | $0.29 |
-| [Reddit API](https://apify.com/deepmine/reddit-api) | Get structured Reddit rows from URLs and search terms | $0.49 | $0.39 | $0.29 |
-| [Reddit Subreddit Finder](https://apify.com/deepmine/reddit-subreddit-finder) | Discover communities by topic, with optional rules and activity | $0.99 | $0.79 | $0.59 |
-| [Reddit Trends Finder](https://apify.com/deepmine/subreddit-trend-finder) | Rank rising, hot, or new threads by momentum | $1.49 | $1.19 | $0.79 |
-| [Reddit Mentions Scraper](https://apify.com/deepmine/reddit-mentions-scraper) | Find posts and comments mentioning a brand or phrase | $0.59 | $0.49 | $0.39 |
-| [Reddit Lead Generation Scraper](https://apify.com/deepmine/reddit-lead-gen-scraper) | Find public buying and recommendation requests | $0.59 | $0.49 | $0.39 |
-| [Reddit Brand Monitor](https://apify.com/deepmine/reddit-brand-monitor) | Track brand mentions and engagement | $0.59 | $0.49 | $0.39 |
-| [Reddit Sentiment Tracker](https://apify.com/deepmine/reddit-sentiment-tracker) | Find mentions with sentiment labels and scores | $0.59 | $0.49 | $0.39 |
+| Actor | Use it for | Free | Bronze | Silver | Gold |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [Reddit Scraper](https://apify.com/deepmine/reddit-scraper) | Search and collect posts, comments, users, and communities | $0.49 | $0.35 | $0.29 | $0.12 |
+| [Reddit Posts Scraper](https://apify.com/deepmine/reddit-posts-scraper) | Read posts by keyword, subreddit, user, or URL | $0.49 | $0.35 | $0.29 | $0.12 |
+| [Reddit Comments Scraper](https://apify.com/deepmine/reddit-comments-scraper) | Read comments and nested replies from thread URLs | $0.49 | $0.35 | $0.29 | $0.12 |
+| [Subreddit Scraper](https://apify.com/deepmine/subreddit-scraper) | Collect posts from communities you already know | $0.45 | $0.35 | $0.29 | $0.12 |
+| [Reddit Search Scraper](https://apify.com/deepmine/reddit-search-scraper) | Search by keyword across posts, comments, communities, or users | $0.49 | $0.35 | $0.29 | $0.12 |
+| [Reddit User Scraper](https://apify.com/deepmine/reddit-user-scraper) | Collect public profiles, posts, or comments from usernames | $0.49 | $0.35 | $0.29 | $0.12 |
+| [Reddit API](https://apify.com/deepmine/reddit-api) | Get structured Reddit rows from URLs and search terms | $0.49 | $0.35 | $0.29 | $0.12 |
+| [Reddit Subreddit Finder](https://apify.com/deepmine/reddit-subreddit-finder) | Discover communities by topic, with optional rules and activity | $0.99 | $0.69 | $0.55 | $0.35 |
+| [Reddit Trends Finder](https://apify.com/deepmine/subreddit-trend-finder) | Rank rising, hot, or new threads by momentum | $1.49 | $0.99 | $0.79 | $0.55 |
+| [Reddit Mentions Scraper](https://apify.com/deepmine/reddit-mentions-scraper) | Find posts and comments mentioning a brand or phrase | $0.59 | $0.45 | $0.35 | $0.22 |
+| [Reddit Lead Generation Scraper](https://apify.com/deepmine/reddit-lead-gen-scraper) | Find public buying and recommendation requests | $0.59 | $0.45 | $0.35 | $0.22 |
+| [Reddit Brand Monitor](https://apify.com/deepmine/reddit-brand-monitor) | Track brand mentions and engagement | $0.59 | $0.45 | $0.35 | $0.22 |
+| [Reddit Sentiment Tracker](https://apify.com/deepmine/reddit-sentiment-tracker) | Find mentions with sentiment labels and scores | $0.59 | $0.45 | $0.35 | $0.22 |
 
 The table shows USD per 1,000 delivered results, checked December 2, 2026 (UTC). Each Actor charges per result with no start fee. See its Store listing for all plans and current rates.
 
@@ -69,6 +70,8 @@ Both examples read [the same input](examples/reddit-search.json) and print one J
 | [Brand alerts](n8n/reddit-brand-alerts-slack.json) | Every 6 hours | Select a Slack OAuth2 credential and channel ID in **Send Brand Alerts to Slack**. Replace the sample keyword. Sends up to 10 linked mentions per run. |
 | [Lead finder](n8n/reddit-lead-finder-sheets.json) | 09:00 daily | Select a Google Sheets credential and your spreadsheet ID in **Upsert Leads in Google Sheets**. Create a `Leads` tab with the headers below. |
 | [Rising threads digest](n8n/subreddit-trends-digest.json) | 08:00 daily | Select a Slack OAuth2 credential and channel ID in **Send Trends Digest to Slack**. Set the subreddits you want to watch. |
+| [Lead alerts to Slack and Notion](n8n/reddit-lead-alerts-slack-notion.json) | Hourly | Connect a Slack channel and Notion data source. Sends up to 10 qualifying signals per run. |
+| [Brand mentions to Sheets and CRM](n8n/reddit-brand-monitor-google-sheets-crm.json) | Every 6 hours | Connect a spreadsheet. Optionally enable the HubSpot or other CRM webhook. |
 
 Give the Slack app permission to post to your channel and invite it if required. Brand alerts search the past day, so consecutive alerts can overlap. The trends workflow sends a short message even when there are no rising threads.
 
@@ -79,6 +82,24 @@ reddit_url	type	subreddit	matched_keywords	title	excerpt	score	posted_at
 ```
 
 Sheets updates rows by `reddit_url` and writes text as raw values. To use a CRM instead, connect its upsert node after **Map Lead Rows** and use `reddit_url` as your external key.
+
+### Slack and Notion lead alerts
+
+1. In **Start Actor**, replace the sample keyword and optionally set `subredditFilter` to a list of community names. In **Find New High-Intent Leads**, tune the buying phrases and add lowercase exclusions for ambiguous matches. The filter looks for phrases such as “looking for” and “alternative to” in the post or comment.
+2. In **Send Slack Digest**, select a Slack OAuth2 credential and set your channel ID. In Notion, share the destination with an integration that can insert content. In **Create Notion Pages**, select a Bearer Auth credential for that integration, replace the data source ID in the request body, and create these properties in the data source: `Name` (title), `Reddit URL` (URL), `Subreddit` (text), and `Excerpt` (text).
+3. Test with a private Slack channel and a test Notion data source. Publish to enable the hourly schedule.
+
+### Brand mentions in Google Sheets and HubSpot
+
+1. Replace the sample brand phrase in **Start Actor**. Add `subredditFilter` for known communities. The default phrase match can still pick up unrelated uses of a brand name.
+2. Select a Google Sheets credential and spreadsheet ID in **Upsert Mentions in Google Sheets**. Create a `Mentions` tab with the following tab-separated headers, then let the node map columns by name.
+3. For HubSpot, use an incoming workflow webhook if your account has that feature, or an HTTPS receiver that maps the JSON to HubSpot. Enable **Send to CRM Webhook**, paste the receiver URL, and choose or configure the authentication it expects. The webhook sends one JSON object per mention with the same fields as the sheet. Use `reddit_key` as the unique key for upserts. Leave the webhook node disabled for Sheets only.
+
+```text
+reddit_key	reddit_url	type	subreddit	matched_keywords	title	excerpt	score	posted_at
+```
+
+Both new workflows skip previously delivered Reddit IDs for 30 days during successful scheduled executions. Manual tests do not save that history. Run one execution at a time: if a later destination fails, the next execution can resend an item to an earlier destination. Sheets upserts by `reddit_key`; use the same key to deduplicate CRM webhook deliveries. The 24-hour lookback and per-keyword result limit mean these are alerts, not exhaustive history.
 
 ## Connect an AI agent with MCP
 

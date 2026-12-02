@@ -1,5 +1,5 @@
 {
-  "name": "preternix-reddit-workflows-examples",
+  "name": "reddit-workflows-examples",
   "private": true,
   "engines": {
     "node": ">=22.18.0"
