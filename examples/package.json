@@ -1,0 +1,13 @@
+{
+  "name": "preternix-reddit-workflows-examples",
+  "private": true,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "search": "node reddit-search.mts"
+  },
+  "dependencies": {
+    "apify-client": "^2.26.1"
+  }
+}
