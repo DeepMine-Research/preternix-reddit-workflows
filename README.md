@@ -2,6 +2,8 @@
 
 Collect public Reddit posts and comments, send brand alerts, capture buying signals, or index Reddit discussions in a retrieval pipeline. This MIT-licensed starter kit includes n8n workflow imports, MCP configs for AI agents, and Python and Node.js examples for [DeepMine Reddit Actors on Apify](https://apify.com/deepmine/reddit-scraper).
 
+- [Replace Reddit RSS feeds and the n8n Reddit node](reddit-api-and-rss-shutdown.md) before Reddit's API changes on January 12, 2027
+- [Switch from another Reddit Actor in one line](#switch-from-another-reddit-actor)
 - [Run a search in Python or Node.js](#run-a-reddit-search)
 - [Migrate an existing Reddit scraper input](migrations/)
 - [Import an n8n workflow](#import-an-n8n-workflow)
@@ -28,7 +30,23 @@ Start with **Reddit Scraper** for mixed inputs, such as a search term and a thre
 | [Reddit Brand Monitor](https://apify.com/deepmine/reddit-brand-monitor) | Track brand mentions and engagement | $0.59 | $0.45 | $0.35 | $0.22 |
 | [Reddit Sentiment Tracker](https://apify.com/deepmine/reddit-sentiment-tracker) | Find mentions with sentiment labels and scores | $0.59 | $0.45 | $0.35 | $0.22 |
 
-The table shows USD per 1,000 delivered results, checked December 2, 2026 (UTC). Each Actor charges per result with no start fee. See its Store listing for all plans and current rates.
+The table shows USD per 1,000 delivered results, checked December 4, 2026 (UTC). Free, Bronze, Silver, and Gold are Apify's Free, Starter, Scale, and Business plans. Each Actor charges per result with no start fee. See its Store listing for all plans and current rates.
+
+**Zero rows is never a silent success.** When a run returns no rows, its status message says why, for example that Reddit has nothing matching the input, that a subreddit is not found or not public, or that Reddit refused the request and nothing is wrong with your input. The run's `OUTPUT` record lists every source with its status and reason, and rows you do not receive are not charged.
+
+## Switch from another Reddit Actor
+
+Each guide shows the one-line Actor ID change in Python, Node.js, and cURL, plus field maps and published prices.
+
+| Switching from | Guide |
+| --- | --- |
+| `trudax/reddit-scraper-lite` | [No session cookie, 4x to 8x lower cost](migrations/switch-from-trudax-reddit-scraper-lite.md) |
+| `automation-lab/reddit-scraper` | [No start fee, up to 5x lower post cost](migrations/switch-from-automation-lab-reddit-scraper.md) |
+| `harshmaur/reddit-scraper` and Pro | [Same input keys, no start fee](migrations/switch-from-harshmaur-reddit-scraper.md) |
+| `fatihtahta/reddit-scraper-search-fast` | [Explained empty runs, up to 9.9x lower cost](migrations/switch-from-fatihtahta-reddit-scraper-search-fast.md) |
+| `apify/reddit-scraper` | [Up to 20x lower cost per post](migrations/switch-from-apify-reddit-scraper.md) |
+| `maximedupre/reddit-comments-search-scraper` | [Search Reddit comments for $0.35 per 1,000](migrations/switch-from-maximedupre-reddit-comments-search-scraper.md) |
+| Reddit RSS feeds and the n8n Reddit node | [Reddit API and RSS shutdown guide](reddit-api-and-rss-shutdown.md) |
 
 ## Run a Reddit search
 
@@ -63,7 +81,7 @@ Both examples read [the same input](examples/reddit-search.json) and print one J
 1. In a recent n8n release, create a workflow and choose **Import from File**. Import one of the JSON files below.
 2. Create an n8n **Bearer Auth** credential with your Apify token. Select it on **Start Actor**, **Get Run Status**, and **Read Dataset**. Edit the example input in **Start Actor**.
 3. Connect the destination as described below. Click **Execute workflow** to test with your credentials. This starts a billable Actor run and can send messages or write rows.
-4. Publish or activate the workflow when ready. Schedules use UTC. The starter caps each Actor run at $0.10 in Actor event charges and reads at most 100 dataset rows.
+4. Publish or activate the workflow when ready. Schedules use UTC. Most templates cap each Actor run at $0.10 in Actor event charges and read at most 100 dataset rows. The brand sentiment pipeline reads up to 200 rows, and the comment thread export allows $0.50 and 1,000 rows.
 
 | Workflow | Schedule | Destination setup |
 | --- | --- | --- |
@@ -72,6 +90,10 @@ Both examples read [the same input](examples/reddit-search.json) and print one J
 | [Rising threads digest](n8n/subreddit-trends-digest.json) | 08:00 daily | Select a Slack OAuth2 credential and channel ID in **Send Trends Digest to Slack**. Set the subreddits you want to watch. |
 | [Lead alerts to Slack and Notion](n8n/reddit-lead-alerts-slack-notion.json) | Hourly | Connect a Slack channel and Notion data source. Sends up to 10 qualifying signals per run. |
 | [Brand mentions to Sheets and CRM](n8n/reddit-brand-monitor-google-sheets-crm.json) | Every 6 hours | Connect a spreadsheet. Optionally enable the HubSpot or other CRM webhook. |
+| [RSS feed replacement](n8n/reddit-rss-feed-replacement.json) | Hourly | Replace **Your Next Step** with the nodes after your old RSS Read node. See the [shutdown guide](reddit-api-and-rss-shutdown.md#drop-in-n8n-template-for-rss-read). |
+| [Lead monitoring, no cookies](n8n/reddit-lead-monitoring-no-cookies.json) | Every 3 hours | Runs Reddit Search Scraper. Create a `Leads` tab with the headers below. |
+| [Brand sentiment pipeline](n8n/reddit-brand-sentiment-pipeline.json) | 07:00 daily | Runs Reddit Sentiment Tracker. Create a `Sentiment` tab and select a Slack channel for the daily digest. |
+| [Comment thread export](n8n/reddit-comment-thread-export.json) | Manual | Runs Reddit Comments Scraper on the thread links in **Start Actor**. Create a `Comments` tab. |
 
 Give the Slack app permission to post to your channel and invite it if required. Brand alerts search the past day, so consecutive alerts can overlap. The trends workflow sends a short message even when there are no rising threads.
 
@@ -100,6 +122,28 @@ reddit_key	reddit_url	type	subreddit	matched_keywords	title	excerpt	score	posted
 ```
 
 Both new workflows skip previously delivered Reddit IDs for 30 days during successful scheduled executions. Manual tests do not save that history. Run one execution at a time: if a later destination fails, the next execution can resend an item to an earlier destination. Sheets upserts by `reddit_key`; use the same key to deduplicate CRM webhook deliveries. The 24-hour lookback and per-keyword result limit mean these are alerts, not exhaustive history.
+
+### Lead monitoring, sentiment, and thread export
+
+These three templates write to Google Sheets. Select a Google Sheets credential and your spreadsheet ID in each **Upsert** node, then paste the tab-separated headers for that template into cell A1 of its tab. Sheets updates rows by `reddit_key`, so a rerun never duplicates a row.
+
+- **Lead monitoring** searches new posts from the past day, keeps posts that contain a buying phrase such as "looking for" or "alternative to", and skips posts it delivered in the past 30 days. Edit the searches in **Start Actor** and the phrase lists in **Find New Leads**. Each run is capped at $0.10.
+
+```text
+reddit_key	reddit_url	type	subreddit	search_term	buying_signals	title	excerpt	author	score	comments	posted_at
+```
+
+- **Brand sentiment** collects the past day's posts and comments that mention your brand phrase, labels each one positive, negative, or neutral with a score, and sends a Slack digest with counts and the five most negative new mentions. Replace the sample keyword in **Start Actor**. Each run is capped at $0.10.
+
+```text
+reddit_key	reddit_url	type	subreddit	matched_keywords	sentiment	sentiment_score	buzz_score	title	excerpt	score	posted_at
+```
+
+- **Comment thread export** writes a thread's post and up to 1,000 comments, with `depth` and `parent_id` so you can rebuild the reply tree. Replace the sample link in **Start Actor**. Each run is capped at $0.50.
+
+```text
+reddit_key	type	depth	parent_id	author	body	score	posted_at	subreddit	thread_title	reddit_url
+```
 
 ## Connect an AI agent with MCP
 
