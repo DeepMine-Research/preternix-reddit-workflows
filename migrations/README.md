@@ -2,23 +2,25 @@
 
 ## Switch in one line
 
-Each guide shows the Actor ID change in Python, Node.js, and cURL, the input and output field maps, and published prices on December 4, 2026.
+Each guide shows the Actor ID change in Python, Node.js, cURL, and n8n, the input and output field maps, and published prices on December 4, 2026. Your saved input keeps its field names: swap the Actor ID in code or n8n, or paste the input into the **JSON** tab of the DeepMine Actor's Input page in Apify Console.
 
 | Switching from | Guide | What changes |
 | --- | --- | --- |
 | `trudax/reddit-scraper-lite` | [No session cookie, 4x to 8x lower cost](switch-from-trudax-reddit-scraper-lite.md) | Only the Actor ID for most inputs. Lite field names are read as they are. |
 | `harshmaur/reddit-scraper` and Pro | [Same input keys, no start fee](switch-from-harshmaur-reddit-scraper.md) | Only the Actor ID for most inputs. Harshmaur field names are read as they are. |
-| `automation-lab/reddit-scraper` | [No start fee, up to 5x lower post cost](switch-from-automation-lab-reddit-scraper.md) | Actor ID plus six renamed keys |
-| `fatihtahta/reddit-scraper-search-fast` | [Explained empty runs, up to 9.9x lower cost](switch-from-fatihtahta-reddit-scraper-search-fast.md) | Actor ID plus renamed keys |
-| `apify/reddit-scraper` | [Up to 20x lower cost per post](switch-from-apify-reddit-scraper.md) | Actor ID plus renamed keys for your scrape mode |
-| `maximedupre/reddit-comments-search-scraper` | [Search Reddit comments for $0.35 per 1,000](switch-from-maximedupre-reddit-comments-search-scraper.md) | Actor ID plus renamed keys |
+| `automation-lab/reddit-scraper` | [No start fee, up to 5x lower post cost](switch-from-automation-lab-reddit-scraper.md) | Only the Actor ID. Change an `outputFormat` of `"default"` to `"standard"`. |
+| `fatihtahta/reddit-scraper-search-fast` | [Explained empty runs, up to 9.9x lower cost](switch-from-fatihtahta-reddit-scraper-search-fast.md) | Only the Actor ID. Search Fast field names are read as they are. |
+| `apify/reddit-scraper` | [Up to 20x lower cost per post](switch-from-apify-reddit-scraper.md) | Only the Actor ID, in every scrape mode |
+| `maximedupre/reddit-comments-search-scraper` | [Search Reddit comments for $0.35 per 1,000](switch-from-maximedupre-reddit-comments-search-scraper.md) | Only the Actor ID. Comments Search field names are read as they are. |
 | Reddit RSS feeds, the n8n RSS Read node, or the n8n Reddit node | [Reddit API and RSS shutdown guide](../reddit-api-and-rss-shutdown.md) | A drop-in n8n template that keeps RSS field names |
+
+**NSFW filter.** Lowercase `includeNsfw` works as it is on Reddit Search Scraper, Reddit Scraper, Reddit Posts Scraper, and Reddit Comments Scraper: `"includeNsfw": false` keeps NSFW posts out. DeepMine includes NSFW posts by default, so if your old Actor left them out by default and your input never set the key, add `"includeNsfw": false`. On Subreddit Scraper and Reddit User Scraper, send `"includeNSFW": false` with capital letters when you use their own `subreddits` or `users` fields.
 
 Every DeepMine Reddit Actor explains a run that returns zero rows in its status message and `OUTPUT` record, so an empty dataset never passes as a silent success.
 
 ## Converter guides
 
-Convert your Apify input file locally with Python 3.9+ or Node.js 18+. Start with a saved input, review the warnings, then paste the output into the target Actor listed in your guide.
+The switch guides above need no conversion. To rewrite a saved input with DeepMine's own field names instead, convert it locally with Python 3.9+ or Node.js 18+. Start with a saved input, review the warnings, then paste the output into the target Actor listed in your guide.
 
 | Move from | Main input changes |
 | --- | --- |

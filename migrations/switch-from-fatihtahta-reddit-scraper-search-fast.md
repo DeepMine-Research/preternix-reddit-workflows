@@ -1,8 +1,10 @@
-# Switching from fatihtahta/reddit-scraper-search-fast: Explained Empty Runs, Up to 9.9x Lower Cost
+# Switching from fatihtahta/reddit-scraper-search-fast: Change One Line, Explained Empty Runs, Up to 9.9x Lower Cost
 
-Move Reddit Scraper Search Fast jobs to DeepMine by changing the Actor ID and renaming a few input keys. Every DeepMine run that returns zero rows says why in its status message and `OUTPUT` record, so an empty dataset is never mistaken for "nothing on Reddit". No Reddit login, cookie, or OAuth app is needed.
+Move Reddit Scraper Search Fast jobs to DeepMine by changing the Actor ID. Reddit Search Scraper reads Search Fast's input keys as they are, so your saved input runs unchanged. Every DeepMine run that returns zero rows says why in its status message and `OUTPUT` record, so an empty dataset is never mistaken for "nothing on Reddit". No Reddit login, cookie, or OAuth app is needed.
 
-## Change one line, then rename keys
+## Change one line
+
+Keep your input. Change the Actor ID.
 
 **Python** (`apify-client`)
 
@@ -18,68 +20,55 @@ Move Reddit Scraper Search Fast jobs to DeepMine by changing the Actor ID and re
 + const run = await client.actor('deepmine/reddit-search-scraper').call(input);
 ```
 
-**cURL**
+**cURL, or the URL in an n8n HTTP Request node**
 
 ```diff
 - https://api.apify.com/v2/acts/fatihtahta~reddit-scraper-search-fast/run-sync-get-dataset-items
 + https://api.apify.com/v2/acts/deepmine~reddit-search-scraper/run-sync-get-dataset-items
 ```
 
-Then rename the input keys:
+**Apify Console:** open the Actor's Input tab, switch to **JSON**, and paste your saved Search Fast input.
 
-```diff
-  {
--   "queries": ["passwordless login"],
--   "sort": "new",
--   "timeframe": "month",
--   "maxPosts": 40,
--   "strictSearch": true,
--   "dateFrom": "2026-11-01",
--   "dateTo": "2026-11-30",
--   "includeNsfw": false
-+   "searches": ["passwordless login"],
-+   "searchSort": "new",
-+   "searchTime": "month",
-+   "maxItemsPerSource": 40,
-+   "matchMode": "all",
-+   "postedAfter": "2026-11-01",
-+   "postedBefore": "2026-11-30",
-+   "includeNSFW": false
-  }
-```
-
-A complete cURL call:
+A complete cURL call with a Search Fast input:
 
 ```bash
 curl -sS -X POST \
   "https://api.apify.com/v2/acts/deepmine~reddit-search-scraper/run-sync-get-dataset-items?timeout=240&maxTotalChargeUsd=0.10" \
   -H "Authorization: Bearer $APIFY_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"searches":["passwordless login"],"searchSort":"new","searchTime":"month","maxItemsPerSource":40,"matchMode":"all","postedAfter":"2026-11-01","postedBefore":"2026-11-30","includeNSFW":false}'
+  -d '{"queries":["passwordless login"],"sort":"new","timeframe":"month","maxPosts":40,"dateFrom":"2026-11-01","dateTo":"2026-11-30","includeNsfw":false}'
 ```
 
-To convert a saved input file automatically, run `node migrations/convert_input.mjs fatihtahta input.json`. The converter targets Reddit Scraper, which reads the same keys. See the [Search Fast converter guide](from-fatihtahta.md).
+The run log shows a short note for each key it reads, such as `Input: using queries as searches.` `maxTotalChargeUsd` caps what one run can charge. Remove it or raise it for large jobs.
 
-## Input field map
+## Input fields that work as they are
 
-| Search Fast field | DeepMine field |
+| Search Fast field | Read as |
 | --- | --- |
 | `queries` | `searches` |
-| `sort`, `timeframe` | `searchSort`, `searchTime` |
-| `maxPosts` | `maxItemsPerSource` |
-| `strictSearch`, `strictTokenFilter` | `matchMode: "all"`. Use `"phrase"` for an exact phrase. |
-| `dateFrom`, `dateTo` | `postedAfter`, `postedBefore`. Ages such as `"7 days"` also work. |
-| `urls` | Same name. It is read as `startUrls`. |
-| `subredditName` with `subredditKeywords` | `withinSubreddit` and `searches` |
-| `subredditName` alone | [`deepmine/subreddit-scraper`](https://apify.com/deepmine/subreddit-scraper) with `subreddits`, `sort`, and `time` |
-| `scrapeComments`, `maxComments` | `includeComments`, `maxCommentsPerPost` |
-| `commentDateFrom` | `onlyCommentsNewerThan` on [`deepmine/reddit-scraper`](https://apify.com/deepmine/reddit-scraper) |
+| `sort` | `searchSort` |
+| `timeframe` | `time` and `searchTime` |
+| `maxPosts` | `maxItemsPerSource`, the cap for each search |
+| `dateFrom`, `dateTo` | `postedAfter`, `postedBefore` |
+| `forceSortNewForTimeFilteredRuns: true` | Newest first when a date window or `timeframe` is set |
+| `strictTokenFilter: true` | `matchMode: "all"`: only results that contain every search word |
+| `urls` | `startUrls`. When both `urls` and `queries` are given, the URLs are read, as Search Fast does. |
+| `subredditName` alone | That subreddit's feed, with `subredditSort` and `subredditTimeframe` |
+| `subredditName` with `subredditKeywords` | The keywords searched inside that subreddit |
+| `scrapeComments`, `maxComments` | `includeComments`, `maxCommentsPerPost`. `maxComments` counts only when `scrapeComments` is true. |
+| `commentDateFrom`, `commentDateTo` | `onlyCommentsNewerThan`, `commentedBefore` |
 | `maximize_coverage` | `maximizeCoverage` |
-| `includeNsfw` | `includeNSFW`, with capital letters |
+| `includeNsfw` | `includeNSFW` |
 
-**Rename `includeNsfw` carefully.** DeepMine Actors read only `includeNSFW` and include NSFW posts by default.
+**NSFW posts.** `"includeNsfw": false` keeps NSFW posts out, exactly as it did on Search Fast. Inputs saved from the Search Fast form already contain it. If your API calls never sent `includeNsfw`, add `"includeNsfw": false`: Search Fast leaves NSFW posts out by default, and DeepMine includes them by default.
 
-`sentiment_analysis` and `content_analysis` have no equivalent in Reddit Search Scraper. For sentiment labels, run [`deepmine/reddit-sentiment-tracker`](https://apify.com/deepmine/reddit-sentiment-tracker) or import the [brand sentiment n8n template](../n8n/reddit-brand-sentiment-pipeline.json).
+These Search Fast options have no effect on DeepMine:
+
+- `strictSearch`. For strict matching, use `strictTokenFilter: true` or `matchMode: "phrase"` for an exact phrase.
+- `sentiment_analysis` and `content_analysis`. For sentiment labels, run [`deepmine/reddit-sentiment-tracker`](https://apify.com/deepmine/reddit-sentiment-tracker) or import the [brand sentiment n8n template](../n8n/reddit-brand-sentiment-pipeline.json).
+- `mcpConnectors`.
+
+To convert a saved input file to DeepMine's own field names instead, run `node migrations/convert_input.mjs fatihtahta input.json`. See the [Search Fast converter guide](from-fatihtahta.md).
 
 ## Cost per 1,000 results
 

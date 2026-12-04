@@ -36,7 +36,7 @@ The table shows USD per 1,000 delivered results, checked December 4, 2026 (UTC).
 
 ## Switch from another Reddit Actor
 
-Each guide shows the one-line Actor ID change in Python, Node.js, and cURL, plus field maps and published prices.
+Each guide shows the one-line Actor ID change in Python, Node.js, cURL, and n8n, plus field maps and published prices. DeepMine Reddit Actors read the input field names of the six Actors below, so most saved inputs run as they are. Paste it into the **JSON** tab of the DeepMine Actor's Input page in Apify Console, or swap the Actor ID in your Python, Node.js, cURL, or n8n call.
 
 | Switching from | Guide |
 | --- | --- |
@@ -47,6 +47,8 @@ Each guide shows the one-line Actor ID change in Python, Node.js, and cURL, plus
 | `apify/reddit-scraper` | [Up to 20x lower cost per post](migrations/switch-from-apify-reddit-scraper.md) |
 | `maximedupre/reddit-comments-search-scraper` | [Search Reddit comments for $0.35 per 1,000](migrations/switch-from-maximedupre-reddit-comments-search-scraper.md) |
 | Reddit RSS feeds and the n8n Reddit node | [Reddit API and RSS shutdown guide](reddit-api-and-rss-shutdown.md) |
+
+**NSFW filter.** Lowercase `includeNsfw` works as it is on Reddit Search Scraper, Reddit Scraper, Reddit Posts Scraper, and Reddit Comments Scraper: `"includeNsfw": false` keeps NSFW posts out. DeepMine includes NSFW posts by default, so if your old Actor left them out by default and your input never set the key, add `"includeNsfw": false`. On Subreddit Scraper and Reddit User Scraper, send `"includeNSFW": false` with capital letters when you use their own `subreddits` or `users` fields.
 
 ## Run a Reddit search
 

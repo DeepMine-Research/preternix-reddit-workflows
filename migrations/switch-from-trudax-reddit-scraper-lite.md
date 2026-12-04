@@ -28,12 +28,14 @@ Keep your input. Change the Actor ID.
 + const run = await client.actor('deepmine/reddit-search-scraper').call(input);
 ```
 
-**cURL**
+**cURL, or the URL in an n8n HTTP Request node**
 
 ```diff
 - https://api.apify.com/v2/acts/trudax~reddit-scraper-lite/run-sync-get-dataset-items
 + https://api.apify.com/v2/acts/deepmine~reddit-search-scraper/run-sync-get-dataset-items
 ```
+
+**Apify Console:** open the Actor's Input tab, switch to **JSON**, and paste your saved Reddit Scraper Lite input.
 
 A complete Python example with a saved Reddit Scraper Lite input:
 

@@ -1,16 +1,18 @@
-# Switching from automation-lab/reddit-scraper: No Start Fee, Up to 5x Lower Post Cost
+# Switching from automation-lab/reddit-scraper: Change One Line, No Start Fee, Up to 5x Lower Post Cost
 
-Move Automation Lab Reddit Scraper jobs to DeepMine's Reddit Actors by changing the Actor ID and renaming a few input keys. There is no Reddit login, no cookie, no OAuth app, and no start fee.
+Move Automation Lab Reddit Scraper jobs to DeepMine's Reddit Actors by changing the Actor ID. Reddit Search Scraper reads Automation Lab's input keys as they are, so your saved input runs unchanged. There is no Reddit login, no cookie, no OAuth app, and no start fee.
 
-- [Change one line, then rename keys](#change-one-line-then-rename-keys)
+- [Change one line](#change-one-line)
 - [Pick the Actor for your input](#pick-the-actor-for-your-input)
-- [Input field map](#input-field-map)
+- [Input fields that work as they are](#input-fields-that-work-as-they-are)
 - [Output field map](#output-field-map)
 - [Cost per 1,000 results](#cost-per-1000-results)
 - [Speed and reliability](#speed-and-reliability)
 - [What happens when a run finds nothing](#what-happens-when-a-run-finds-nothing)
 
-## Change one line, then rename keys
+## Change one line
+
+Keep your input. Change the Actor ID.
 
 **Python** (`apify-client`)
 
@@ -26,33 +28,16 @@ Move Automation Lab Reddit Scraper jobs to DeepMine's Reddit Actors by changing 
 + const run = await client.actor('deepmine/reddit-search-scraper').call(input);
 ```
 
-**cURL**
+**cURL, or the URL in an n8n HTTP Request node**
 
 ```diff
 - https://api.apify.com/v2/acts/automation-lab~reddit-scraper/run-sync-get-dataset-items
 + https://api.apify.com/v2/acts/deepmine~reddit-search-scraper/run-sync-get-dataset-items
 ```
 
-Then rename the search keys in your input:
+**Apify Console:** open the Actor's Input tab, switch to **JSON**, and paste your saved Automation Lab input.
 
-```diff
-  {
--   "searchQueries": ["passkey rollout"],
--   "searchSubreddit": "webdev",
--   "sort": "top",
--   "timeFilter": "week",
--   "maxPostsPerSource": 8,
--   "includeNsfw": false
-+   "searches": ["passkey rollout"],
-+   "withinSubreddit": "webdev",
-+   "searchSort": "top",
-+   "searchTime": "week",
-+   "maxItemsPerSource": 8,
-+   "includeNSFW": false
-  }
-```
-
-A complete Python example:
+A complete Python example with an Automation Lab input:
 
 ```python
 import os
@@ -62,12 +47,12 @@ from apify_client import ApifyClient
 
 client = ApifyClient(token=os.environ["APIFY_TOKEN"])
 run_input = {
-    "searches": ["passkey rollout"],
-    "withinSubreddit": "webdev",
-    "searchSort": "top",
-    "searchTime": "week",
-    "maxItemsPerSource": 8,
-    "includeNSFW": False,
+    "searchQueries": ["passkey rollout"],
+    "searchSubreddit": "webdev",
+    "sort": "top",
+    "timeFilter": "week",
+    "maxPostsPerSource": 8,
+    "includeNsfw": False,
 }
 run = client.actor("deepmine/reddit-search-scraper").call(
     run_input=run_input,
@@ -84,35 +69,39 @@ curl -sS -X POST \
   "https://api.apify.com/v2/acts/deepmine~reddit-search-scraper/run-sync-get-dataset-items?timeout=240&maxTotalChargeUsd=0.10" \
   -H "Authorization: Bearer $APIFY_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"searches":["passkey rollout"],"withinSubreddit":"webdev","searchSort":"top","searchTime":"week","maxItemsPerSource":8,"includeNSFW":false}'
+  -d '{"searchQueries":["passkey rollout"],"searchSubreddit":"webdev","sort":"top","timeFilter":"week","maxPostsPerSource":8,"includeNsfw":false}'
 ```
 
-To convert a saved input file automatically, run `python3 migrations/convert_input.py automation-lab input.json`. See the [Automation Lab converter guide](from-automation-lab.md).
+The run log shows a short note for each key it reads, such as `Input: using searchQueries as searches.` `maxTotalChargeUsd` caps what one run can charge. Remove it or raise it for large jobs.
+
+**One value to check: `outputFormat`.** DeepMine Actors accept `"standard"` or `"rag_markdown"`. Apify refuses to start a run with Automation Lab's `"default"` or `"rag-markdown"`, so change those to `"standard"` or `"rag_markdown"`, or delete the key. An input without `outputFormat` needs no change.
 
 ## Pick the Actor for your input
 
 | Your Automation Lab input | Use this Actor ID |
 | --- | --- |
-| `searchQueries` or `searchQuery` | [`deepmine/reddit-search-scraper`](https://apify.com/deepmine/reddit-search-scraper) |
-| `urls` with thread links and `includeComments` | [`deepmine/reddit-comments-scraper`](https://apify.com/deepmine/reddit-comments-scraper) |
-| `urls` with subreddit, user, or mixed links | [`deepmine/reddit-scraper`](https://apify.com/deepmine/reddit-scraper) |
-| A fixed list of subreddits | [`deepmine/subreddit-scraper`](https://apify.com/deepmine/subreddit-scraper) with `subreddits`, `sort`, and `time` |
+| `searchQueries` or `searchQuery`, with or without `urls` | [`deepmine/reddit-search-scraper`](https://apify.com/deepmine/reddit-search-scraper) |
+| `urls` with thread links and `includeComments` | [`deepmine/reddit-comments-scraper`](https://apify.com/deepmine/reddit-comments-scraper) or Reddit Search Scraper |
+| `filterKeywords` or `filterKeywordMode` | [`deepmine/reddit-scraper`](https://apify.com/deepmine/reddit-scraper). Reddit Search Scraper ignores these two keys. |
 
-## Input field map
+## Input fields that work as they are
 
-| Automation Lab field | DeepMine field |
+| Automation Lab field | Read as |
 | --- | --- |
 | `searchQueries`, `searchQuery` | `searches` |
-| `urls` | Same name. It is read as `startUrls`. |
 | `searchSubreddit` | `withinSubreddit` |
-| `sort`, `timeFilter` for searches | `searchSort`, `searchTime` |
-| `sort`, `timeFilter` for subreddit links | `sort`, `time` |
+| `urls` | `startUrls` |
+| `sort` | `searchSort`, the search order on Reddit Search Scraper |
+| `timeFilter` | `time` and `searchTime` |
 | `maxPostsPerSource` | `maxItemsPerSource` |
 | `includeComments`, `maxCommentsPerPost`, `commentDepth` | Same names |
-| `includeNsfw` | `includeNSFW`, with capital letters |
-| `outputFormat: "rag-markdown"` | `outputFormat: "rag_markdown"` |
+| `includeNsfw` | `includeNSFW` |
 
-**Rename `includeNsfw` carefully.** DeepMine Actors read only `includeNSFW` and include NSFW posts by default. If you leave the lowercase key in place, NSFW posts can appear in your results.
+**NSFW posts.** `"includeNsfw": false` keeps NSFW posts out, exactly as it did on Automation Lab. Both Actors include them by default.
+
+Options that tune Automation Lab's own extras, such as `deduplicatePosts`, `commentContextDepth`, and `mcpExportMaxItems`, are ignored and do not fail the run.
+
+To convert a saved input file to DeepMine's own field names instead, run `python3 migrations/convert_input.py automation-lab input.json`. See the [Automation Lab converter guide](from-automation-lab.md).
 
 ## Output field map
 

@@ -1,8 +1,10 @@
-# Switching from maximedupre/reddit-comments-search-scraper: Search Reddit Comments for $0.35 per 1,000
+# Switching from maximedupre/reddit-comments-search-scraper: Change One Line, Search Reddit Comments for $0.35 per 1,000
 
-Find Reddit comments that mention a keyword with DeepMine Reddit Search Scraper and `"searchType": "comments"`. Change the Actor ID, then rename a few input keys. No Reddit login, cookie, or OAuth app is needed, and there is no start fee.
+Find Reddit comments that mention a keyword with DeepMine Reddit Search Scraper. It reads Comments Search's input keys as they are, so your saved input runs unchanged after you change the Actor ID. No Reddit login, cookie, or OAuth app is needed, and there is no start fee.
 
-## Change one line, then rename keys
+## Change one line
+
+Keep your input. Change the Actor ID.
 
 **Python** (`apify-client`)
 
@@ -18,34 +20,16 @@ Find Reddit comments that mention a keyword with DeepMine Reddit Search Scraper 
 + const run = await client.actor('deepmine/reddit-search-scraper').call(input);
 ```
 
-**cURL**
+**cURL, or the URL in an n8n HTTP Request node**
 
 ```diff
 - https://api.apify.com/v2/acts/maximedupre~reddit-comments-search-scraper/run-sync-get-dataset-items
 + https://api.apify.com/v2/acts/deepmine~reddit-search-scraper/run-sync-get-dataset-items
 ```
 
-Then rename the input keys:
+**Apify Console:** open the Actor's Input tab, switch to **JSON**, and paste your saved Comments Search input.
 
-```diff
-  {
--   "queries": ["openai"],
--   "subreddits": ["ChatGPT"],
--   "sort": "new",
--   "maxDaysOld": 1,
--   "maxComments": 10,
--   "safeSearch": true
-+   "searches": ["openai"],
-+   "searchType": "comments",
-+   "withinSubreddit": "ChatGPT",
-+   "searchSort": "new",
-+   "postedAfter": "1 day",
-+   "maxItemsPerSource": 10,
-+   "includeNSFW": false
-  }
-```
-
-A complete Python example:
+A complete Python example with a Comments Search input:
 
 ```python
 import os
@@ -55,13 +39,12 @@ from apify_client import ApifyClient
 
 client = ApifyClient(token=os.environ["APIFY_TOKEN"])
 run_input = {
-    "searches": ["openai"],
-    "searchType": "comments",
-    "withinSubreddit": "ChatGPT",
-    "searchSort": "new",
-    "postedAfter": "1 day",
-    "maxItemsPerSource": 10,
-    "includeNSFW": False,
+    "queries": ["openai"],
+    "subreddits": ["ChatGPT"],
+    "sort": "new",
+    "maxDaysOld": 1,
+    "maxComments": 10,
+    "safeSearch": True,
 }
 run = client.actor("deepmine/reddit-search-scraper").call(
     run_input=run_input,
@@ -71,24 +54,31 @@ for row in client.dataset(run.default_dataset_id).iterate_items():
     print(row["url"], row.get("body"))
 ```
 
-## Input field map
+The run log shows a short note for each key it reads, such as `Input: using maxComments as maxResults.` `maxTotalChargeUsd` caps what one run can charge. Remove it or raise it for large jobs.
 
-| Comments Search field | DeepMine field |
+## Input fields that work as they are
+
+| Comments Search field | Read as |
 | --- | --- |
-| `queries` | `searches`, plus `"searchType": "comments"` |
-| `subreddits` | `withinSubreddit` takes one community. For several, start one run per community, or leave it empty to search all of Reddit. |
+| `queries` | `searches`, as a comment search |
+| `subreddits` | The search runs inside each listed subreddit. Leave it out to search all of Reddit. |
 | `sort` | `searchSort` |
 | `timeRange` | `searchTime` |
-| `maxDaysOld` | `postedAfter` as an age, for example `"1 day"` or `"7 days"` |
+| `maxDaysOld` | `postedAfter` as an age, for example 1 means the past day |
 | `after`, `before` | `postedAfter`, `postedBefore` |
-| `maxComments` | `maxItemsPerSource` for each keyword, or `maxResults` for the whole run |
+| `maxComments` | `maxResults`, the cap for the whole run |
 | `safeSearch: true` | `includeNSFW: false` |
-| `postUrl` | Use [`deepmine/reddit-comments-scraper`](https://apify.com/deepmine/reddit-comments-scraper) with the link in `startUrls` |
-| `author` | No equivalent yet. Filter `username` after export. |
 
-Comments Search defaults to `subreddits: ["ChatGPT"]` and `maxDaysOld: 1`. If you never changed those fields, set `withinSubreddit` and `postedAfter` as shown above to get the same scope.
+**Comment search, not post search.** The run searches comments when `queries` comes with `maxComments`, `safeSearch`, `maxDaysOld`, or `timeRange`, as every input saved from the Comments Search form does. An input with only `queries` searches posts, so add `"searchType": "comments"` to it.
 
-Each comment row has `body`, `username`, `upVotes`, `createdAt`, `url` (the comment link), `postTitle`, `postUrl`, `parentId`, and `depth`. Use `matchMode: "phrase"` when you need the exact phrase in the comment text.
+**Same scope as before.** Comments Search fills in `subreddits: ["ChatGPT"]` and `maxDaysOld: 1` when an API call leaves them out. If your calls never sent those two fields, add them to keep the same scope. Otherwise DeepMine searches all of Reddit with no age limit.
+
+Two Comments Search options are not supported:
+
+- `author` is ignored. Filter on `username` after export.
+- `postUrl` is read as one more thread to collect, not as a limit on the search. To get every comment in a thread, put the link in `startUrls` on [`deepmine/reddit-comments-scraper`](https://apify.com/deepmine/reddit-comments-scraper).
+
+Each comment row has `body`, `username`, `upVotes`, `createdAt`, `url` (the comment link), `postTitle`, `postUrl`, `parentId`, and `depth`. Add `"matchMode": "phrase"` when you need the exact phrase in the comment text.
 
 ## Cost per 1,000 comments
 

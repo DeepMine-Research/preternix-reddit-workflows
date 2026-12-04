@@ -1,72 +1,65 @@
-# Switching from apify/reddit-scraper: Up to 20x Lower Cost per Post
+# Switching from apify/reddit-scraper: Change One Line, Up to 20x Lower Cost per Post
 
-Move Apify Reddit Scraper jobs to DeepMine by changing the Actor ID and renaming the input keys for your scrape mode. Each DeepMine Actor covers one mode, so you do not send `scrapeMode`. No Reddit login, cookie, or OAuth app is needed, and there is no start fee or charge for empty results.
+Move Apify Reddit Scraper jobs to DeepMine by changing the Actor ID. DeepMine Reddit Scraper reads Apify Reddit Scraper's input keys as they are, including `scrapeMode`, so your saved input runs unchanged in every scrape mode. No Reddit login, cookie, or OAuth app is needed, and there is no start fee or charge for empty results.
 
-## Change one line, then rename keys
+## Change one line
+
+Keep your input. Change the Actor ID.
 
 **Python** (`apify-client`)
 
 ```diff
 - run = client.actor("apify/reddit-scraper").call(run_input=run_input)
-+ run = client.actor("deepmine/reddit-search-scraper").call(run_input=run_input)
++ run = client.actor("deepmine/reddit-scraper").call(run_input=run_input)
 ```
 
 **Node.js or TypeScript** (`apify-client`)
 
 ```diff
 - const run = await client.actor('apify/reddit-scraper').call(input);
-+ const run = await client.actor('deepmine/reddit-search-scraper').call(input);
++ const run = await client.actor('deepmine/reddit-scraper').call(input);
 ```
 
-**cURL**
+**cURL, or the URL in an n8n HTTP Request node**
 
 ```diff
 - https://api.apify.com/v2/acts/apify~reddit-scraper/run-sync-get-dataset-items
-+ https://api.apify.com/v2/acts/deepmine~reddit-search-scraper/run-sync-get-dataset-items
++ https://api.apify.com/v2/acts/deepmine~reddit-scraper/run-sync-get-dataset-items
 ```
 
-Then rename the keys for a search:
+**Apify Console:** open the Actor's Input tab, switch to **JSON**, and paste your saved Apify Reddit Scraper input.
 
-```diff
-  {
--   "scrapeMode": "posts",
--   "searchQueries": ["passkey rollout"],
--   "searchSort": "new",
--   "searchTimeFilter": "week",
--   "maxSearchResultsPerQuery": 25,
--   "includeNsfw": false
-+   "searches": ["passkey rollout"],
-+   "searchSort": "new",
-+   "searchTime": "week",
-+   "maxItemsPerSource": 25,
-+   "includeNSFW": false
-  }
-```
-
-A complete cURL call:
+A complete cURL call with an Apify Reddit Scraper search input:
 
 ```bash
 curl -sS -X POST \
-  "https://api.apify.com/v2/acts/deepmine~reddit-search-scraper/run-sync-get-dataset-items?timeout=240&maxTotalChargeUsd=0.10" \
+  "https://api.apify.com/v2/acts/deepmine~reddit-scraper/run-sync-get-dataset-items?timeout=240&maxTotalChargeUsd=0.10" \
   -H "Authorization: Bearer $APIFY_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"searches":["passkey rollout"],"searchSort":"new","searchTime":"week","maxItemsPerSource":25,"includeNSFW":false}'
+  -d '{"scrapeMode":"posts","searchQueries":["passkey rollout"],"searchSort":"new","searchTimeFilter":"week","maxSearchResultsPerQuery":25,"includeNsfw":false}'
 ```
 
-## Pick the Actor for your scrape mode
+The run log shows a short note for each key it reads, such as `Input: using searchQueries as searches.` `maxTotalChargeUsd` caps what one run can charge. Remove it or raise it for large jobs.
 
-| Your Apify Reddit Scraper input | Use this Actor ID | Rename |
+## Every scrape mode, one Actor ID
+
+[`deepmine/reddit-scraper`](https://apify.com/deepmine/reddit-scraper) reads all of these. The specialist Actors in the last column read the same keys at the same price, if you prefer one Actor per job. Subreddit Scraper and Reddit User Scraper read them only when the input has no `startUrls`, `subreddits`, or `users` of its own, so delete a leftover `startUrls` before you switch to one of those two.
+
+| Your Apify Reddit Scraper input | What DeepMine reads | Specialist Actor |
 | --- | --- | --- |
-| `searchQueries` | [`deepmine/reddit-search-scraper`](https://apify.com/deepmine/reddit-search-scraper) | `searchQueries` to `searches`, `searchTimeFilter` to `searchTime`, `maxSearchResultsPerQuery` to `maxItemsPerSource`. `searchSort` keeps its name. |
-| `communityNames` | [`deepmine/subreddit-scraper`](https://apify.com/deepmine/subreddit-scraper) | `communityNames` to `subreddits`, `communitySort` to `sort`, `communityTimeFilter` to `time`, `maxPostsPerCommunity` to `maxItemsPerSource` |
-| `scrapeMode: "comments"` with post links in `startUrls` | [`deepmine/reddit-comments-scraper`](https://apify.com/deepmine/reddit-comments-scraper) | `maxCommentDepth` to `commentDepth` (1 to 10). `startUrls`, `commentSort`, and `maxCommentsPerPost` keep their names. |
-| `usernames` | [`deepmine/reddit-user-scraper`](https://apify.com/deepmine/reddit-user-scraper) | `usernames` to `users`, and `maxPostsPerUser` to `maxItemsPerSource` |
-| `startUrls` with mixed links | [`deepmine/reddit-scraper`](https://apify.com/deepmine/reddit-scraper) | Keep `startUrls` |
-| `communityQueries` | [`deepmine/reddit-search-scraper`](https://apify.com/deepmine/reddit-search-scraper) | `communityQueries` to `searches`, plus `"searchType": "communities"` |
+| `searchQueries`, `searchSort`, `searchTimeFilter`, `maxSearchResultsPerQuery` | A Reddit search with that order and period, capped per search term | [`deepmine/reddit-search-scraper`](https://apify.com/deepmine/reddit-search-scraper) |
+| `communityNames`, `communitySort`, `communityTimeFilter`, `maxPostsPerCommunity` | Each subreddit's feed with that order and period. `rising` and `controversial` work. | [`deepmine/subreddit-scraper`](https://apify.com/deepmine/subreddit-scraper) |
+| `communityQueries` with `communityNames` | The search terms run inside each of those subreddits | [`deepmine/reddit-search-scraper`](https://apify.com/deepmine/reddit-search-scraper) |
+| `usernames`, `maxPostsPerUser` | Each user's public profile, posts, and comments, capped per user | [`deepmine/reddit-user-scraper`](https://apify.com/deepmine/reddit-user-scraper) |
+| `scrapeMode: "comments"` with post links in `startUrls` | Only the comments: post rows are not delivered or charged. `commentSort` and `maxCommentsPerPost` keep their names. | [`deepmine/reddit-comments-scraper`](https://apify.com/deepmine/reddit-comments-scraper) |
+| `scrapeMode: "communities"` or `"users"` with `searchQueries` | A search for communities or users | [`deepmine/reddit-search-scraper`](https://apify.com/deepmine/reddit-search-scraper) |
+| `startUrls` with mixed links | Every Reddit link it can read | None needed |
+| `maxCommentDepth` | `commentDepth`. Apify counts top-level comments as depth 0 and DeepMine counts them as 1, so the number is converted for you. | |
+| `includeNsfw` | `includeNSFW` | |
 
-In every mode, rename `includeNsfw` to `includeNSFW`. DeepMine Actors read only the capitalized key and include NSFW posts by default, while Apify Reddit Scraper excludes them by default.
+**NSFW posts.** `"includeNsfw": false` keeps NSFW posts out, exactly as it did on Apify Reddit Scraper. Inputs saved from the Apify form already contain it. If your API calls never sent `includeNsfw`, add `"includeNsfw": false`: Apify Reddit Scraper leaves NSFW posts out by default, and DeepMine includes them by default.
 
-`communitySort: "rising"` and `"controversial"` work on Subreddit Scraper. User sort and user time filters have no equivalent yet; filter by `postedAfter` and `postedBefore` instead.
+`userSort`, `userTimeFilter`, and `includeCommentReplies` have no effect on DeepMine. To limit user rows by date, add `postedAfter` and `postedBefore`.
 
 ## Cost per 1,000 results
 

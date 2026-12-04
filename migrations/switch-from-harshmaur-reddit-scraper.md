@@ -25,12 +25,14 @@ DeepMine Reddit Scraper reads Harshmaur Reddit Scraper's input keys, including `
 + const run = await client.actor('deepmine/reddit-scraper').call(input);
 ```
 
-**cURL**
+**cURL, or the URL in an n8n HTTP Request node**
 
 ```diff
 - https://api.apify.com/v2/acts/harshmaur~reddit-scraper/run-sync-get-dataset-items
 + https://api.apify.com/v2/acts/deepmine~reddit-scraper/run-sync-get-dataset-items
 ```
+
+**Apify Console:** open the Actor's Input tab, switch to **JSON**, and paste your saved Harshmaur input.
 
 A complete Python example with a saved Harshmaur input:
 
