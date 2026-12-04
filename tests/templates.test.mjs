@@ -87,20 +87,28 @@ test('lead monitoring keeps unique buying signals with their own Reddit links', 
 });
 
 test('sentiment pipeline maps labels, skips repeats, and escapes the Slack digest', () => {
+  // Row shape as deepmine/reddit-sentiment-tracker writes it: type "mention", contentType "post" or "comment",
+  // prefixed ids, absolute links (a comment link uses "_" for the post slug), and summary rows mixed in.
   const post = {
-    type: 'post', id: 't3_ab12', title: 'Example Studio broke my export <@channel>', sentiment: 'negative',
-    sentimentScore: -0.4, buzzScore: 3.2, postUrl: 'https://www.reddit.com/r/design/comments/ab12/export/',
-    subreddit: 'design', matchedKeywords: ['Example Studio'], score: 5, createdAt: '2026-12-04T09:00:00Z',
+    rank: 1, type: 'mention', contentType: 'post', id: 't3_ab12', title: 'Example Studio broke my export <@channel>',
+    sentiment: 'negative', sentimentScore: -0.4, buzzScore: 3.2,
+    postUrl: 'https://www.reddit.com/r/design/comments/ab12/export/', commentUrl: null,
+    subreddit: 'design', matchedKeywords: ['Example Studio'], score: 5, createdAt: '2026-12-04T09:00:00.000Z',
   };
   const comment = {
-    type: 'comment', id: 'c123', body: 'Example Studio is great', sentiment: 'positive', sentimentScore: 0.5,
-    commentUrl: '/r/design/comments/ab12/export/c123/', subreddit: 'design', matchedKeywords: ['Example Studio'],
+    rank: 2, type: 'mention', contentType: 'comment', id: 't1_c123', title: 'Example Studio broke my export',
+    body: 'Example Studio is great', bodySnippet: 'Example Studio is great', sentiment: 'positive', sentimentScore: 0.5,
+    buzzScore: 1.1, postUrl: 'https://www.reddit.com/r/design/comments/ab12/',
+    commentUrl: 'https://www.reddit.com/r/design/comments/ab12/_/c123/', subreddit: 'design',
+    matchedKeywords: ['Example Studio'], score: 2, createdAt: '2026-12-04T09:30:00.000Z',
   };
   const state = { delivered: { t3_old1: Date.now() } };
-  const rows = [post, comment, { ...comment }, { type: 'summary' }, { ...post, id: 'old1',
-    postUrl: 'https://www.reddit.com/r/design/comments/old1/x/' }];
+  const rows = [post, comment, { ...comment }, { type: 'summary', keyword: 'Example Studio', totalMentions: 2 },
+    { ...post, id: 't3_old1', postUrl: 'https://www.reddit.com/r/design/comments/old1/x/' }];
   const mapped = runCode(sentiment, 'Map New Sentiment Rows', state, { body: rows });
-  assert.deepEqual(mapped.map(({ json }) => [json.reddit_key, json.sentiment]), [['t3_ab12', 'negative'], ['t1_c123', 'positive']]);
+  assert.deepEqual(mapped.map(({ json }) => [json.reddit_key, json.type, json.sentiment]),
+    [['t3_ab12', 'post', 'negative'], ['t1_c123', 'comment', 'positive']]);
+  assert.equal(mapped[1].json.reddit_url, 'https://www.reddit.com/r/design/comments/ab12/_/c123/');
   const prior = { 'Map New Sentiment Rows': mapped };
   const [digest] = runCode(sentiment, 'Build Sentiment Digest', state, {}, prior);
   assert.match(digest.json.text, /2 new mentions\): 1 positive, 1 negative, 0 neutral/);

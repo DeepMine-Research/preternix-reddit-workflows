@@ -93,7 +93,7 @@ Both examples read [the same input](examples/reddit-search.json) and print one J
 | [Lead alerts to Slack and Notion](n8n/reddit-lead-alerts-slack-notion.json) | Hourly | Connect a Slack channel and Notion data source. Sends up to 10 qualifying signals per run. |
 | [Brand mentions to Sheets and CRM](n8n/reddit-brand-monitor-google-sheets-crm.json) | Every 6 hours | Connect a spreadsheet. Optionally enable the HubSpot or other CRM webhook. |
 | [RSS feed replacement](n8n/reddit-rss-feed-replacement.json) | Hourly | Replace **Your Next Step** with the nodes after your old RSS Read node. See the [shutdown guide](reddit-api-and-rss-shutdown.md#drop-in-n8n-template-for-rss-read). |
-| [Lead monitoring, no cookies](n8n/reddit-lead-monitoring-no-cookies.json) | Every 3 hours | Runs Reddit Search Scraper. Create a `Leads` tab with the headers below. |
+| [Lead monitoring, no cookies](n8n/reddit-lead-monitoring-no-cookies.json) | Every 3 hours | Runs Reddit Search Scraper. Create a `Leads` tab with the [lead monitoring headers](#lead-monitoring-sentiment-and-thread-export), which start with `reddit_key`. |
 | [Brand sentiment pipeline](n8n/reddit-brand-sentiment-pipeline.json) | 07:00 daily | Runs Reddit Sentiment Tracker. Create a `Sentiment` tab and select a Slack channel for the daily digest. |
 | [Comment thread export](n8n/reddit-comment-thread-export.json) | Manual | Runs Reddit Comments Scraper on the thread links in **Start Actor**. Create a `Comments` tab. |
 
