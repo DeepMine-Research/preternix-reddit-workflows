@@ -1,0 +1,415 @@
+{
+  "name": "Reddit Brand Sentiment Pipeline",
+  "nodes": [
+    {
+      "id": "5716b2b0-0000-4000-8000-000000000000",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5716b2b0-0000-4000-8000-000000000001",
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "5716b2b0-0000-4000-8000-000000000002",
+      "name": "Start Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        120
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~reddit-sentiment-tracker/runs?timeout=300&maxTotalChargeUsd=0.10",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"keywords\": [\n    \"Example Studio\"\n  ],\n  \"sortBy\": \"new\",\n  \"timeFilter\": \"day\",\n  \"searchPosts\": true,\n  \"searchComments\": true,\n  \"maxResultsPerKeyword\": 50,\n  \"matchMode\": \"phrase\",\n  \"includeSummaryRows\": false,\n  \"outputFormat\": \"json\"\n}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "5716b2b0-0000-4000-8000-000000000003",
+      "name": "Wait 15 Seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        120
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 15,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "5716b2b0-0000-4000-8000-000000000004",
+      "name": "Get Run Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        120
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "timeout": 20000
+        },
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.data.id }}"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "5716b2b0-0000-4000-8000-000000000005",
+      "name": "Run Still Active?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5716b2b0-0000-4000-9000-000000000001",
+              "leftValue": "={{ ['READY', 'RUNNING', 'TIMING-OUT', 'ABORTING'].includes($json.data.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5716b2b0-0000-4000-8000-000000000006",
+      "name": "Check Actor Success",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        120
+      ],
+      "parameters": {
+        "jsCode": "const run = $input.first().json.data;\nif (run?.status !== 'SUCCEEDED' || !run.defaultDatasetId) {\n  throw new Error(`Apify run ${run?.id ?? 'unknown'} ended with ${run?.status ?? 'unknown status'}.`);\n}\nreturn [{ json: { datasetId: run.defaultDatasetId } }];\n"
+      }
+    },
+    {
+      "id": "5716b2b0-0000-4000-8000-000000000007",
+      "name": "Read Dataset",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        120
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        },
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.datasetId }}/items?clean=true&limit=200"
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "5716b2b0-0000-4000-8000-000000000008",
+      "name": "Map New Sentiment Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        120
+      ],
+      "parameters": {
+        "jsCode": "function redditUrl(value) {\n  const match = typeof value === 'string' && value.match(\n    /^(?:https:\\/\\/(?:(?:www|old|new|np|m)\\.)?reddit\\.com)?(\\/(?:r\\/[A-Za-z0-9_]+\\/)?comments\\/[A-Za-z0-9]+(?:\\/[A-Za-z0-9_%-]+)*)(?:\\/?(?:[?#].*)?)$/i,\n  );\n  return match ? 'https://www.reddit.com' + match[1] + '/' : '';\n}\nfunction text(value, length) {\n  return typeof value === 'string' ? value.replace(/[\\s\\u0000-\\u001f]+/g, ' ').trim().slice(0, length) : '';\n}\nfunction redditKey(kind, row) {\n  const prefix = kind === 'comment' ? 't1_' : 't3_';\n  const raw = typeof row.parsedId === 'string' && row.parsedId ? row.parsedId : row.id;\n  const id = typeof raw === 'string' ? raw.toLowerCase().replace(new RegExp('^' + prefix), '') : '';\n  return /^[a-z0-9]+$/.test(id) ? { id, key: prefix + id } : null;\n}\n// A comment link must end with its own comment ID; a post link must point at the post itself.\nfunction ownUrl(kind, id, ...candidates) {\n  for (const candidate of candidates) {\n    const url = redditUrl(candidate);\n    const part = url.match(/\\/comments\\/([a-z0-9]+)(?:\\/[A-Za-z0-9_%-]+(?:\\/([a-z0-9]+))?)?\\/$/i);\n    if (!part) continue;\n    if (kind === 'comment' ? part[2]?.toLowerCase() === id : !part[2] && part[1].toLowerCase() === id) return url;\n  }\n  return '';\n}\nfunction community(row) {\n  return text(row.parsedCommunityName || row.subreddit || row.communityName, 100).replace(/^r\\//i, '');\n}\n\nconst rows = $input.first().json.body;\nif (!Array.isArray(rows)) throw new Error('Expected an array of dataset rows.');\nconst state = $getWorkflowStaticData('global');\nconst cutoff = Date.now() - 30 * 86400000;\nconst seen = state.delivered ?? {};\nconst batch = new Set();\nconst mentions = [];\nfor (const row of rows) {\n  // Sentiment Tracker rows are type \"mention\" with contentType \"post\" or \"comment\"; summary rows are skipped.\n  const kind = row?.type === 'mention' ? row?.contentType : row?.type;\n  if (kind !== 'post' && kind !== 'comment') continue;\n  const ids = redditKey(kind, row);\n  if (!ids || batch.has(ids.key) || seen[ids.key] >= cutoff) continue;\n  const url = kind === 'comment' ? ownUrl(kind, ids.id, row.commentUrl, row.permalinkUrl)\n    : ownUrl(kind, ids.id, row.postUrl, row.permalinkUrl);\n  if (!url) continue;\n  const label = ['positive', 'negative', 'neutral'].includes(row.sentiment) ? row.sentiment : 'neutral';\n  batch.add(ids.key);\n  mentions.push({ json: {\n    reddit_key: ids.key,\n    reddit_url: url,\n    type: kind,\n    subreddit: community(row),\n    matched_keywords: Array.isArray(row.matchedKeywords) ? text(row.matchedKeywords.join(', '), 200) : '',\n    sentiment: label,\n    sentiment_score: Number.isFinite(row.sentimentScore) ? row.sentimentScore : 0,\n    buzz_score: Number.isFinite(row.buzzScore) ? row.buzzScore : 0,\n    title: text(row.title || row.postTitle, 180) || 'Reddit ' + kind,\n    excerpt: text(row.bodySnippet || row.body, 360),\n    score: Number.isFinite(row.score) ? row.score : 0,\n    posted_at: text(row.createdAt, 40),\n  } });\n}\nreturn mentions;\n"
+      }
+    },
+    {
+      "id": "5716b2b0-0000-4000-8000-000000000009",
+      "name": "Upsert Sentiment in Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        120
+      ],
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sentiment",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [
+            "reddit_key"
+          ]
+        },
+        "options": {
+          "cellFormat": "RAW",
+          "handlingExtraData": "error"
+        }
+      }
+    },
+    {
+      "id": "5716b2b0-0000-4000-8000-000000000010",
+      "name": "Build Sentiment Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        120
+      ],
+      "parameters": {
+        "jsCode": "function slackText(value, fallback) {\n  return String(value || fallback).replace(/\\s+/g, ' ').trim().slice(0, 140)\n    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\nconst items = $('Map New Sentiment Rows').all().map(({ json }) => json);\nconst counts = { positive: 0, negative: 0, neutral: 0 };\nfor (const item of items) counts[item.sentiment] += 1;\nconst negatives = items.filter((item) => item.sentiment === 'negative')\n  .sort((a, b) => a.sentiment_score - b.sentiment_score || b.buzz_score - a.buzz_score)\n  .slice(0, 5);\nconst lines = [\n  `*Reddit brand sentiment* (${items.length} new mentions): ${counts.positive} positive, ${counts.negative} negative, ${counts.neutral} neutral`,\n];\nif (negatives.length) {\n  lines.push('Most negative new mentions:');\n  for (const item of negatives) {\n    lines.push(`• <${item.reddit_url}> ${slackText(item.title, 'Reddit mention')} [${item.sentiment_score}]`);\n  }\n}\nreturn [{ json: { text: lines.join('\\n'), ...counts } }];\n"
+      }
+    },
+    {
+      "id": "5716b2b0-0000-4000-8000-000000000011",
+      "name": "Send Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2200,
+        120
+      ],
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "unfurl_links": false,
+          "unfurl_media": false
+        }
+      }
+    },
+    {
+      "id": "5716b2b0-0000-4000-8000-000000000012",
+      "name": "Remember Delivered Mentions",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        120
+      ],
+      "parameters": {
+        "jsCode": "const state = $getWorkflowStaticData('global');\nconst now = Date.now();\nconst cutoff = now - 30 * 86400000;\nconst seen = Object.fromEntries(Object.entries(state.delivered ?? {}).filter(([, at]) => at >= cutoff));\nconst items = $('Map New Sentiment Rows').all().map(({ json }) => json);\nfor (const item of items) seen[item.reddit_key] = now;\nstate.delivered = seen;\nreturn [{ json: { delivered: items.length } }];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Actor": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Get Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Run Status": {
+      "main": [
+        [
+          {
+            "node": "Run Still Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Still Active?": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Actor Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Actor Success": {
+      "main": [
+        [
+          {
+            "node": "Read Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Dataset": {
+      "main": [
+        [
+          {
+            "node": "Map New Sentiment Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map New Sentiment Rows": {
+      "main": [
+        [
+          {
+            "node": "Upsert Sentiment in Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Sentiment in Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Build Sentiment Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Sentiment Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Digest to Slack": {
+      "main": [
+        [
+          {
+            "node": "Remember Delivered Mentions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "UTC",
+    "executionTimeout": 420
+  },
+  "active": false,
+  "pinData": {}
+}
